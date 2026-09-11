@@ -1,0 +1,420 @@
+{
+	"info": {
+		"_postman_id": "c7bb9f58-7be1-4df3-a223-c2d15cd4d171",
+		"name": "Notes API Test",
+		"description": "ini adalah latihan pengujian api secara otomatis",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46294085"
+	},
+	"item": [
+		{
+			"name": "Adding Notes",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// pastikan response memiliki status code 201\r",
+							"pm.test('response status code should have 201 value', () => {\r",
+							"  // pastikan response status bernilai 201\r",
+							"  pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"// pastikan header response Content-Type memiliki nilai application/json\r",
+							"pm.test('response Content-Type header should have application/json value', () => {\r",
+							"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+							"});\r",
+							"\r",
+							"// pastikan body response adalah object\r",
+							"pm.test('response body should be an object', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"// pastikan body respohnse memiliki properti dan nilai yang sesuai\r",
+							"pm.test('response body should have the correct property and value', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"\r",
+							"  pm.expect(responseJson).to.ownProperty('status');\r",
+							"  pm.expect(responseJson.status).to.equals('success');\r",
+							"\r",
+							"  pm.expect(responseJson).to.ownProperty('message');\r",
+							"  pm.expect(responseJson.message).to.equals('Catatan berhasil ditambahkan');\r",
+							"\r",
+							"  pm.expect(responseJson).to.ownProperty('data');\r",
+							"  pm.expect(responseJson.data).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"// pastikan data pada response body memiliki noteId dan nilainya tidak kosong\r",
+							"pm.test('response body data should have noteId property and not equal to empty', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  const { data } = responseJson;\r",
+							"\r",
+							"  // uji data bahwa dia harus memiliki properti noteId\r",
+							"  pm.expect(data).to.ownProperty('noteId');\r",
+							"  pm.expect(data.noteId).to.not.equals('');\r",
+							"\r",
+							"  //menyimpan nilai yang dikembalikan berupa noiteId pada env variabel noteId \r",
+							"  pm.environment.set('noteId', data.noteId);\r",
+							"});\r",
+							"\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n   \"title\": \"Catatan A\",\r\n   \"tags\": [\"Android\", \"Web\"],\r\n   \"body\": \"Isi dari catatan C\"\r\n} ",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:5000/notes",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"notes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Getting All Notes",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"/** Skenario Testing\r",
+							" * pastikan response memiliki status code 200\r",
+							" * pastikan header response Content-Type memiliki nilai application/json\r",
+							" * pastikan body response adalah object\r",
+							" * pastikan body response memiliki properti dan nilai atau tipe data yang sesuai\r",
+							" * pastikan data pada response body memiliki array notes dan terdapat minimal 1 item di dalamnya\r",
+							" */\r",
+							"\r",
+							"pm.test('response status code should have 200 value', () => {\r",
+							"  pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test('response Content-Type header should have appilaction/json value', () => {\r",
+							"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should an object', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should have the correct property and value', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.have.ownProperty('status');\r",
+							"  pm.expect(responseJson.status).to.equals('success');\r",
+							"  pm.expect(responseJson).to.have.ownProperty('data');\r",
+							"  pm.expect(responseJson.data).to.be.an('object');\r",
+							"}); \r",
+							"\r",
+							"pm.test('response body data should have a notes and contain at least 1 item', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  const { data } = responseJson;\r",
+							"\r",
+							"  // uji nilai obejk data bahwa ia harus memliki properti notes yang merupakaan array dan minimal memiliki 1 item di dalamnya\r",
+							"  pm.expect(data).to.have.ownProperty('notes');\r",
+							"  pm.expect(data.notes).to.be.an('array');\r",
+							"  pm.expect(data.notes).lengthOf.at.least(1);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:5000/notes",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"notes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Getting Specified Note",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"/** Skenario Testing\r",
+							" * pastikan response memiliki status code 200\r",
+							" * pastikan  header response memiliki application/json\r",
+							" * pastikan body response merupakan object\r",
+							" * pastikan body response memiliki properti dan nilai atau tipe data yang sesuai \r",
+							" * pastikan data pada response body memiliki properti note yang merupakan sebuah objek\r",
+							" * pastikan objek note di dalam data memiliki di, title, body dan tags dengan nilai yang sesuai\r",
+							" */\r",
+							"\r",
+							"pm.test('response status code should have 200 value', () => {\r",
+							"  pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test('response Content-Type header should have appilaction/json value', () => {\r",
+							"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should an object', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should have the correct property and value', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.have.ownProperty('status');\r",
+							"  pm.expect(responseJson.status).to.equals('success');\r",
+							"  pm.expect(responseJson).to.have.ownProperty('data');\r",
+							"  pm.expect(responseJson.data).to.be.an('object');\r",
+							"}); \r",
+							"\r",
+							"pm.test('response body data should contain note object', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  const { data } = responseJson;\r",
+							"\r",
+							"  pm.expect(data).to.have.ownProperty('note');\r",
+							"  pm.expect(data.note).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"pm.test('note object should contain correct value for id, title, body, and tags property', () =>{\r",
+							"  const responseJson = pm.response.json();\r",
+							"  const { data: { note } } = responseJson;\r",
+							"\r",
+							"  // menentukan nilai ekspektasi dari tiap porperti\r",
+							"  const expectedId = pm.environment.get('noteId');\r",
+							"  const expectedTitle = 'Catatan A';\r",
+							"  const expectedTags = ['Android', 'Web'];\r",
+							"  const expectedBody = 'Isi dari catatan C'\r",
+							"\r",
+							"  pm.expect(note).to.have.ownProperty('id');\r",
+							"  pm.expect(note.id).to.equals(expectedId);\r",
+							"\r",
+							"  pm.expect(note).to.have.ownProperty('title');\r",
+							"  pm.expect(note.title).to.equals(expectedTitle);\r",
+							"\r",
+							"  pm.expect(note).to.have.ownProperty('tags');\r",
+							"  pm.expect(note.tags).to.eql(expectedTags);\r",
+							"\r",
+							"  pm.expect(note).to.have.ownProperty('body');\r",
+							"  pm.expect(note.body).to.equals(expectedBody);\r",
+							"});\r",
+							"\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "localhost:5000/notes/{{noteId}}",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"notes",
+						"{{noteId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Note",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"/** Skenario Testing\r",
+							" * pastikan response memiliki status code 200\r",
+							" * pastikan header memiliki application/json\r",
+							" * pastikan body response adalah object\r",
+							" * pastikan body response memiliki properti dan nilai yang sesuai\r",
+							" * ketika mengakses catatan yang diperbaharui, pastikan catatan yang diperbarui memliki nilai tertenu\r",
+							" */\r",
+							"\r",
+							"pm.test('response status code should have 200 value', () => {\r",
+							"  pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test('response Content-Type header should have application/json value', () => {\r",
+							"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should be an object', () => {\r",
+							"  const responseJson = pm.response.json();\r",
+							"  pm.expect(responseJson).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should have correct property and value', () => {\r",
+							"   const responseJson = pm.response.json();\r",
+							"  \r",
+							"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+							"   pm.expect(responseJson.status).to.equals('success');\r",
+							"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+							"   pm.expect(responseJson.message).to.equals('Catatan berhasil diperbarui');\r",
+							"});\r",
+							"\r",
+							"pm.test('when request the updated note', () => {\r",
+							"  const noteId = pm.environment.get('noteId');\r",
+							"  pm.sendRequest(`http://localhost:500/notes/${noteId}`, (error, response) => {\r",
+							"    if(!error) {\r",
+							"        pm.test('then the updated note should contain the latest data', () => {\r",
+							"          const responseJson = response.json();\r",
+							"          const { data: { note } } = responseJson;\r",
+							"\r",
+							"          // menentukan nilai ekspektai\r",
+							"          const expectedTitle = 'Catatan A Revised';\r",
+							"          const expectedTags = ['Android', 'Web'];\r",
+							"          const expectedBody = 'Isi dari Catatan A Revised';\r",
+							"\r",
+							"          // uji nilai properti\r",
+							"          pm.expect(note.title).to.equals(expectedTitle);\r",
+							"          pm.expect(note.tags).to.eql(expectedTags);\r",
+							"          pm.expect(note.body).to.equals(expectedBody);\r",
+							"        });\r",
+							"    }\r",
+							"  });\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"title\": \"Catatan A Revised\",\r\n    \"tags\": [\"Android\", \"Web\"],\r\n    \"body\": \"Isi dari Catatan A Revised\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "localhost:5000/notes/{{noteId}}",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"notes",
+						"{{noteId}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Note",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"/** Skenario testing\r",
+							" * pastikan response memiliki statu code 200\r",
+							" * pastikan header appliaction/json\r",
+							" * pastikan body response adalah object\r",
+							" * pastikan body response memliki propertu dan nilai yang sesuai\r",
+							" * ketika mengakses catan yang dihapus, pastikan catatan yang dihapus tidak ditemukan\r",
+							" */\r",
+							"\r",
+							"pm.test('response status code should have 200 value', () => {\r",
+							"  pm.response.to.have.status(200);\r",
+							"})\r",
+							"\r",
+							"pm.test('response Content-Type header should have application/json value', () => {\r",
+							"  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8')\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should be an object', () => {\r",
+							"   const responseJson = pm.response.json();\r",
+							"   pm.expect(responseJson).to.be.an('object');\r",
+							"});\r",
+							"\r",
+							"pm.test('response body should have correct property and value', () => {\r",
+							"   const responseJson = pm.response.json();\r",
+							" \r",
+							"   pm.expect(responseJson).to.have.ownProperty('status');\r",
+							"   pm.expect(responseJson.status).to.equals('success');\r",
+							"   pm.expect(responseJson).to.have.ownProperty('message');\r",
+							"   pm.expect(responseJson.message).to.equals('Catatan berhasil dihapus');\r",
+							"}); \r",
+							"\r",
+							"pm.test('when request the deleted note', () => {\r",
+							"  const noteId = pm.environment.get('noteId');\r",
+							"  pm.sendRequest(`http://localhost:5000/notes/${noteId}`, (error, response) => {\r",
+							"    if(!error) {\r",
+							"        pm.test('the deleted note should be not found', () => {\r",
+							"          pm.expect(response.code).to.equals(404);\r",
+							"\r",
+							"          const responseJson = response.json();\r",
+							"          pm.expect(responseJson.status).to.equals('fail');\r",
+							"          pm.expect(responseJson.message).to.equals('Catatan tidak ditemukan')\r",
+							"        });\r",
+							"    }\r",
+							"  });\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "localhost:5000/notes/{{noteId}}",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"notes",
+						"{{noteId}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
