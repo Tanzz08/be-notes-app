@@ -1,94 +1,100 @@
-import { nanoid } from "nanoid";
-import notes from "../notes.js";
-import InvariantError from "../../../exceptions/invariant-error.js";
+import NoteRepositories from "../repositories/note-repositories.js";
+import { InvariantError, NotFoundError } from "../../../exceptions/index.js";
 import response from "../../../utils/response.js";
+import AuthorizationError from "../../../exceptions/authorization-error.js";
 
-export const createNote = (req, res, next) => {
-  const { title = "untitled", tags, body } = req.body;
-  const id = nanoid(16);
-  const timeStamp = new Date().toISOString();
+export const createNote = async (req, res, next) => {
+  const { title, body, tags } = req.validated;
+  const { id: owner } = req.user;
 
-  const newNote = {
+  const note = await NoteRepositories.createNote({
     title,
-    tags,
     body,
+    tags,
+    owner,
+  });
+
+  if (!note) {
+    return next(new InvariantError("Catatan gagal ditambahkan"));
+  }
+
+  return response(res, 201, "Catatan berhasil ditambahkan", {
+    noteId: note.id,
+  });
+};
+
+export const getNotes = async (req, res) => {
+  const { id: owner } = req.user;
+  const notes = await NoteRepositories.getNotes(owner);
+  return response(res, 200, "Catatan sukses ditampilkan", { notes: notes });
+};
+
+export const getNoteById = async (req, res, next) => {
+  const { id } = req.params;
+  const { id: owner } = req.user;
+
+  const isOwner = await NoteRepositories.verifyNoteOwner(id, owner);
+
+  if (!isOwner) {
+    return next(
+      new AuthorizationError("Anda tidak berhak mengakses resource ini"),
+    );
+  }
+
+  const note = await NoteRepositories.getNoteById(id);
+
+  if (!note) {
+    return next(new NotFoundError("Catatan tidak ditemukan"));
+  }
+
+  return response(res, 200, "Catatan sukses ditampilkan", { note });
+};
+
+export const editNoteById = async (req, res, next) => {
+  const { id } = req.params;
+  const { title, body, tags } = req.validated;
+
+  const { id: owner } = req.user;
+
+  const isOwner = await NoteRepositories.verifyNoteOwner(id, owner);
+
+  if (!isOwner) {
+    return next(
+      new AuthorizationError("Anda tidak berhak mengakses resource ini"),
+    );
+  }
+
+  const note = await NoteRepositories.editNote({
     id,
-    createdAt: timeStamp,
-    updatedAt: timeStamp,
-  };
-  notes.push(newNote);
-
-  const isSuccess = notes.filter((note) => note.id === id).length > 0;
-
-  if (!isSuccess) {
-    return next(new InvariantError("Catatan gagal di tambahkan"));
-  }
-
-  return response(res, 201, "Catatan berhasil ditambahkan", { noteId: id });
-};
-
-export const getNotes = (req, res) => {
-  const { title = "" } = req.query;
-
-  if (title !== "") {
-    const note = notes.filter((note) => note.title === title);
-    return response(res, 200, "success", { notes: note });
-  }
-
-  return response(res, 200, "success", { notes: notes });
-};
-
-export const getNoteById = (req, res) => {
-  const { id } = req.params;
-  const note = notes.find((n) => n.id === id);
-
-  if (note) {
-    return res.json({
-      status: "success",
-      data: { note },
-    });
-  }
-
-  return res.status(404).json({
-    status: "fail",
-    message: "Catatan tidak ditemukan",
+    title,
+    body,
+    tags,
   });
-};
 
-export const editNoteById = (req, res) => {
-  const { id } = req.params;
-  const { title, tags, body } = req.body;
-  const updatedAt = new Date().toISOString();
-
-  const idx = notes.findIndex((n) => n.id === id);
-  if (idx !== -1) {
-    notes[idx] = { ...notes[idx], title, tags, body, updatedAt };
-    return res.json({
-      status: "success",
-      message: "Catatan berhasil diperbarui",
-    });
+  if (!note) {
+    return next(new NotFoundError("Catatan tidak ditemukan"));
   }
 
-  return res.status(404).json({
-    status: "fail",
-    message: "Gagal memperbarui catatan. Id tidak ditemukan",
-  });
+  return response(res, 200, "Catatan berhasil diperbarui", note);
 };
 
-export const deleteNoteById = (req, res) => {
+export const deleteNoteById = async (req, res, next) => {
   const { id } = req.params;
-  const idx = notes.findIndex((n) => n.id === id);
+  const { id: owner } = req.user;
 
-  if (idx !== -1) {
-    notes.splice(idx, 1);
-    return res.json({
-      status: "success",
-      message: "Catatan berhasil dihapus",
-    });
+  const isOwner = await NoteRepositories.verifyNoteOwner(id, owner);
+
+  if (!isOwner) {
+    return next(
+      new AuthorizationError("Anda tidak berhak mengakses resource ini"),
+    );
   }
 
-  return res.status(404).json({
-    status: "fail",
-    message: "Catatan gagal dihapus. Id tidak ditemukan",
-  });
+  const deletedNote = await NoteRepositories.deleteNote(id);
+
+  if (!deletedNote) {
+    return next(new NotFoundError("Catatan tidak ditemukan"));
+  }
+
+  return response(res, 200, "Catatan berhasil dihapus", deletedNote);
 };

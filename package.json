@@ -7,6 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start:dev": "nodemon ./src/server.js",
     "start:prod": "NODE_ENV=production node ./src/server.js",
+    "migrate": "node-pg-migrate",
     "lint": "eslint ./src"
   },
   "keywords": [],
@@ -18,12 +19,17 @@
     "eslint": "^10.0.0",
     "eslint-config-dicodingacademy": "^0.9.5",
     "globals": "^17.3.0",
+    "node-pg-migrate": "^9.0.0",
     "nodemon": "^3.1.11"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "joi": "^18.2.8",
-    "nanoid": "^5.1.6"
+    "jsonwebtoken": "^9.0.3",
+    "nanoid": "^5.1.6",
+    "pg": "^8.23.0"
   }
 }

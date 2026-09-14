@@ -1,2 +1,4 @@
 node_modules
 notes key pair.pem
+.env
+.prod.env
